@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { OPENROUTER_MODEL } from "@/lib/openrouter";
+import { AUTO_TEXT_MODEL } from "@/lib/models";
 
 export async function GET() {
   await connection();
@@ -10,6 +10,6 @@ export async function GET() {
       : "none";
   return Response.json({
     provider,
-    defaultModel: provider === "openrouter" ? OPENROUTER_MODEL : null,
+    defaultModel: provider === "openrouter" ? AUTO_TEXT_MODEL : null,
   });
 }

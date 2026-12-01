@@ -2,7 +2,7 @@ import { z } from "zod";
 import { runStructuredAI } from "@/lib/ai-structured";
 import { EquipmentScanSchema } from "@/lib/coach-tools";
 import { ALL_EQUIPMENT_ITEMS } from "@/lib/equipment";
-import { apiErrorMessage, guard, requestedModel, resolveOpenRouterKey } from "@/lib/server";
+import { apiErrorMessage, guard, modelFor, resolveOpenRouterKey } from "@/lib/server";
 
 export const maxDuration = 120;
 
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     "如果照片里根本不是健身器械，把 is_gym_photo 设为 false。",
   ].join("\n");
 
-  const model = requestedModel(req);
+  const model = modelFor(req, true);
   const apiKey = resolveOpenRouterKey(req);
   try {
     const out = await runStructuredAI({

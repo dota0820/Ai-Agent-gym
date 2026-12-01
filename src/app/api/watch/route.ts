@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { runStructuredAI } from "@/lib/ai-structured";
 import { WATCH_PROMPT, WatchSchema } from "@/lib/coach-tools";
-import { apiErrorMessage, guard, requestedModel, resolveOpenRouterKey } from "@/lib/server";
+import { apiErrorMessage, guard, modelFor, resolveOpenRouterKey } from "@/lib/server";
 
 export const maxDuration = 120;
 
@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   if (!parsed.success)
     return Response.json({ error: "请上传 JPG/PNG 截图" }, { status: 400 });
 
-  const model = requestedModel(req);
+  const model = modelFor(req, true);
   const apiKey = resolveOpenRouterKey(req);
   try {
     const out = await runStructuredAI({

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { runStructuredAI } from "@/lib/ai-structured";
 import { NutritionSchema } from "@/lib/coach-tools";
-import { apiErrorMessage, guard, requestedModel, resolveOpenRouterKey } from "@/lib/server";
+import { apiErrorMessage, guard, modelFor, resolveOpenRouterKey } from "@/lib/server";
 
 export const maxDuration = 120;
 
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
     .filter(Boolean)
     .join("\n");
 
-  const model = requestedModel(req);
+  const model = modelFor(req, !!image);
   const apiKey = resolveOpenRouterKey(req);
   try {
     const out = await runStructuredAI({

@@ -15,6 +15,13 @@ export const MODEL_GROUPS: { id: AiModel["group"]; label: string; hint: string }
 ];
 
 /** Hand-picked models. All of them support tool calling and image input, which the coach needs. */
+/**
+ * "自动" (aiModel = ""): text questions use the fast, cheap model and anything
+ * with a photo uses the one that read photos best in our tests.
+ */
+export const AUTO_TEXT_MODEL = "openai/gpt-6-luna";
+export const AUTO_VISION_MODEL = "openai/gpt-6.1-terra";
+
 export const AI_MODELS: AiModel[] = [
   { id: "google/gemini-2.5-flash", label: "Gemini 2.5 Flash", note: "快、便宜,日常够用", price: [0.3, 2.5], group: "recommended" },
   { id: "anthropic/claude-sonnet-5.5", label: "Claude Sonnet 5.5", note: "讲解细,中文语气自然", price: [2, 10], group: "recommended" },

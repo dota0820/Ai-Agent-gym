@@ -88,7 +88,7 @@ export default function Me() {
   const gymCount = parseEquipmentList(activeGym.equipment).length;
   const targets = computeNutritionTargets(profile);
   const modelLabel =
-    AI_MODELS.find((m) => m.id === aiModel)?.label ?? (aiModel || "服务器默认");
+    AI_MODELS.find((m) => m.id === aiModel)?.label ?? (aiModel || "自动");
   const streak = computeStreakWeeks(workouts, now);
 
   return (

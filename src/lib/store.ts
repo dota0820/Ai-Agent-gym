@@ -313,6 +313,8 @@ export function flushPersist() {
   writeStorageNow();
 }
 
+const AUTO_MODEL_FLAG = "gymcoach:auto-model-v1";
+
 function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
@@ -322,6 +324,14 @@ function load() {
       const parsed = parseRootData(JSON.parse(raw));
       if (parsed) {
         rootState = parsed;
+        // once: move everyone to the automatic model choice (Luna for text, Terra for photos)
+        if (!localStorage.getItem(AUTO_MODEL_FLAG)) {
+          localStorage.setItem(AUTO_MODEL_FLAG, "1");
+          if (rootState.aiModel) {
+            rootState = { ...rootState, aiModel: "" };
+            localStorage.setItem(KEY, JSON.stringify(rootState));
+          }
+        }
         viewState = project(rootState);
       }
     }

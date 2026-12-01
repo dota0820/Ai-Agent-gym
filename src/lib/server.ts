@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
-import { AI_MODELS, isAllowedModel } from "./models";
+import { AI_MODELS, AUTO_TEXT_MODEL, AUTO_VISION_MODEL, isAllowedModel } from "./models";
 import { OPENROUTER_MODEL, OPENROUTER_VISION_MODEL, OpenRouterError } from "./openrouter";
 
 export const MODEL = "claude-opus-5-5";
@@ -90,6 +90,11 @@ export function requestedModel(req: Request): string | undefined {
   if (!id || !isAllowedModel(id)) return undefined;
   if (clientOpenRouterKey(req)) return id;
   return CURATED_MODEL_IDS.has(id) ? id : undefined;
+}
+
+/** The model for this request: the user's pick, or automatic (photo → vision model). */
+export function modelFor(req: Request, hasImage: boolean): string {
+  return requestedModel(req) ?? (hasImage ? AUTO_VISION_MODEL : AUTO_TEXT_MODEL);
 }
 
 let client: Anthropic | null = null;
