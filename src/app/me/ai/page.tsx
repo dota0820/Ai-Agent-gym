@@ -112,7 +112,7 @@ export default function MeAiPage() {
           <div className="min-w-0 flex-1">
             <div className="font-semibold">自动(推荐)</div>
             <div className="text-xs leading-relaxed text-sub">
-              问问题用 GPT-6 Luna(快、便宜);发照片、拍食物、手表截图、认器械用 GPT-6.1 Terra(看图最准)
+              默认使用 GPT-6.1 Terra：排计划、教动作、看照片、拍食物、手表截图都很稳，性价比高
             </div>
           </div>
         </button>

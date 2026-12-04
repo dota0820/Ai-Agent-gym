@@ -185,8 +185,9 @@ const TOOL_LABELS: Record<string, string> = {
   save_workout_plan: "正在为你排训练计划…",
   log_workout: "正在记录这次训练…",
   log_meal: "正在记录饮食与营养…",
-  save_custom_exercise: "正在保存到动作库…",
-  remember_note: "正在记住你的偏好…",
+  add_exercise_to_library: "正在保存到动作库…",
+  update_exercise_in_library: "正在更新动作库…",
+  remember: "正在记住你的偏好…",
 };
 
 let busy = false;
@@ -288,7 +289,6 @@ function buildContext(): string {
     "",
     "## 最近的训练记录(新的在前)",
     historyForCoach(s.workouts),
-    ,
     "",
     "## 每个动作的下次进步目标(App 按双重递增法算出,排计划时以此为准)",
     progressionForCoach(s.workouts, s.customExercises),

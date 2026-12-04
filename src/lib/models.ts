@@ -16,23 +16,21 @@ export const MODEL_GROUPS: { id: AiModel["group"]; label: string; hint: string }
 
 /** Hand-picked models. All of them support tool calling and image input, which the coach needs. */
 /**
- * "自动" (aiModel = ""): text questions use the fast, cheap model and anything
- * with a photo uses the one that read photos best in our tests.
+ * "自动" (aiModel = ""): use GPT-6.1 Terra for both text and vision — reliable
+ * tool calling, good coaching quality, strong vision, and balanced cost.
  */
-export const AUTO_TEXT_MODEL = "openai/gpt-6-luna";
+export const AUTO_TEXT_MODEL = "openai/gpt-6.1-terra";
 export const AUTO_VISION_MODEL = "openai/gpt-6.1-terra";
 
 export const AI_MODELS: AiModel[] = [
-  { id: "google/gemini-2.5-flash", label: "Gemini 2.5 Flash", note: "快、便宜,日常够用", price: [0.3, 2.5], group: "recommended" },
-  { id: "anthropic/claude-sonnet-5.5", label: "Claude Sonnet 5.5", note: "讲解细,中文语气自然", price: [2, 10], group: "recommended" },
-  { id: "openai/gpt-6.1-terra", label: "GPT-6.1 Terra", note: "OpenAI 的中档模型", price: [1, 5], group: "recommended" },
+  { id: "openai/gpt-6.1-terra", label: "GPT-6.1 Terra", note: "聪明稳定、看图准、性价比高(默认)", price: [1, 5], group: "recommended" },
+  { id: "anthropic/claude-sonnet-5.5", label: "Claude Sonnet 5.5", note: "讲解最细、中文最像真人私教", price: [2, 10], group: "recommended" },
   { id: "google/gemini-3.8-flash", label: "Gemini 3.8 Flash", note: "Google 较新的快速模型", price: [0.83, 4.12], group: "recommended" },
 
   { id: "anthropic/claude-haiku-5.5", label: "Claude Haiku 5.5", note: "Claude 里最便宜的", price: [0.1, 0.5], group: "cheap" },
   { id: "openai/gpt-6-luna", label: "GPT-6 Luna", note: "OpenAI 里最便宜的", price: [0.1, 0.5], group: "cheap" },
   { id: "google/gemini-2.5-flash-lite", label: "Gemini 2.5 Flash Lite", note: "Google 里最便宜的", price: [0.1, 0.4], group: "cheap" },
   { id: "deepseek/deepseek-v4.1-flash", label: "DeepSeek V4.1 Flash", note: "国产,非常便宜", price: [0.05, 0.2], group: "cheap" },
-  { id: "qwen/qwen3.8-flash", label: "通义千问 3.8 Flash", note: "国产,非常便宜", price: [0.15, 0.47], group: "cheap" },
   { id: "z-ai/glm-5.3-flash", label: "智谱 GLM-5.3 Flash", note: "国产,列表里最便宜", price: [0.04, 0.08], group: "cheap" },
 
   { id: "anthropic/claude-opus-5.5", label: "Claude Opus 5.5", note: "Claude 的高档模型", price: [4, 20], group: "strong" },
