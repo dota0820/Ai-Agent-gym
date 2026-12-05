@@ -24,13 +24,16 @@ import {
   setStateForProfile,
   uid,
 } from "./store";
-import type {
-  ChatMsg,
-  Guide,
-  MealLog,
-  Plan,
-  Workout,
-  WorkoutExercise,
+import { partsOfWorkout } from "./recovery";
+import {
+  GROUPS,
+  type ChatMsg,
+  type CustomExercise,
+  type Guide,
+  type MealLog,
+  type Plan,
+  type Workout,
+  type WorkoutExercise,
 } from "./types";
 
 // ───────── workouts ─────────
@@ -290,6 +293,9 @@ function buildContext(): string {
     historyForCoach(s.workouts),
     ,
     "",
+    "## 各部位上次做的动作(排同一部位时默认照抄这份动作和顺序,只改重量次数)",
+    lastMenuByFocus(s.workouts, s.customExercises),
+    "",
     "## 每个动作的下次进步目标(App 按双重递增法算出,排计划时以此为准)",
     progressionForCoach(s.workouts, s.customExercises),
     "",
@@ -328,6 +334,36 @@ function progressionForCoach(
         );
       if (lines.length >= 15) return lines.join("\n");
     }
+  }
+  return lines.join("\n") || "(还没有记录)";
+}
+
+/** For each kind of session (by its focus), the exercises done last time, in order. */
+function lastMenuByFocus(
+  workouts: Workout[],
+  custom: CustomExercise[],
+): string {
+  const seen = new Set<string>();
+  const lines: string[] = [];
+  const sorted = [...workouts].sort((a, b) =>
+    b.startedAt.localeCompare(a.startedAt),
+  );
+  for (const w of sorted) {
+    const done = w.exercises.filter((e) => e.sets.some((x) => x.done));
+    let key = (w.focus || w.title || "").trim();
+    // free sessions have no focus: name them by the body parts they hit
+    if (!key || key === "自由")
+      key = [...partsOfWorkout(w, custom)]
+        .map((p) => GROUPS.find((g) => g.id === p)?.label ?? p)
+        .join("+");
+    if (!key || seen.has(key) || !done.length) continue;
+    seen.add(key);
+    lines.push(
+      `- ${key}(上次 ${localDateStr(w.startedAt) || w.startedAt.slice(0, 10)}「${w.title}」): ${done
+        .map((e) => `${e.name}${e.exerciseId ? ` [${e.exerciseId}]` : ""}`)
+        .join(" → ")}`,
+    );
+    if (lines.length >= 8) break;
   }
   return lines.join("\n") || "(还没有记录)";
 }
