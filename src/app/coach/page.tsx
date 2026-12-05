@@ -12,7 +12,6 @@ import type { Plan } from "@/lib/types";
 import {
   abortCoach,
   fileToJpegDataUrl,
-  isCoachBusy,
   sendToCoach,
   useCoachBusy,
   useCoachToolStatus,
@@ -99,7 +98,6 @@ function Coach() {
   const [photoMenu, setPhotoMenu] = useState(false);
   const boxRef = useRef<HTMLTextAreaElement>(null);
   const sentQ = useRef<string | null>(null);
-  const didFreshMount = useRef(false);
   const dictPrefixRef = useRef("");
   const dictation = useDictation((t) => {
     const prefix = dictPrefixRef.current;
@@ -107,13 +105,6 @@ function Coach() {
   });
 
   const q = params.get("q");
-  useEffect(() => {
-    if (didFreshMount.current) return;
-    didFreshMount.current = true;
-    if (!q && !isCoachBusy()) {
-      startNewChatThread();
-    }
-  }, [q]);
 
   useEffect(() => {
     if (!q || sentQ.current === q) return;

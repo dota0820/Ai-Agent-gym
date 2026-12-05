@@ -4,7 +4,7 @@ import { COACH_TOOLS } from "./coach-tools";
 const ENDPOINT = `${process.env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1"}/chat/completions`;
 
 export const OPENROUTER_MODEL =
-  process.env.OPENROUTER_MODEL || "google/gemini-2.5-flash";
+  process.env.OPENROUTER_MODEL || "openai/gpt-6.1-terra";
 
 export const OPENROUTER_VISION_MODEL =
   process.env.OPENROUTER_VISION_MODEL || OPENROUTER_MODEL;
