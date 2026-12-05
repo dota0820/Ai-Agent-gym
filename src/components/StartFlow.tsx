@@ -5,6 +5,7 @@ import Link from "next/link";
 import { repeatWorkout, startFree } from "@/lib/actions";
 import { getProfileGyms } from "@/lib/equipment";
 import { planMinutes } from "@/lib/plan-time";
+import { workingItems } from "@/lib/warmup";
 import { subsFor } from "@/lib/exercises";
 import {
   hoursSinceTrained,
@@ -191,7 +192,7 @@ export default function StartFlow({ name }: { name: string }) {
           label: "今天的专属计划",
           title: plan.title,
           sub: plan.focus,
-          meta: `${plan.items.length} 个动作  ·  ${plan.items.reduce((n, it) => n + it.sets, 0)} 组`,
+          meta: `${workingItems(plan.items, customExercises).length} 个动作  ·  ${workingItems(plan.items, customExercises).reduce((n, it) => n + it.sets, 0)} 组`,
           minutes: planMinutes(plan),
           cta: "查看训练计划",
           run: () => router.push("/plan"),

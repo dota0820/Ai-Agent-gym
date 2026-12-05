@@ -8,6 +8,7 @@ import { MUSCLE_LABEL, type Muscle, type Plan } from "@/lib/types";
 import Icon from "./Icon";
 import Guide, { guideFor } from "./Guide";
 import { btnPrimary } from "./ui";
+import { workingItems } from "@/lib/warmup";
 
 export default function PlanCard({
   plan,
@@ -37,7 +38,7 @@ export default function PlanCard({
             计划
           </span>
           <span className="min-w-0 flex-1 truncate text-sm font-bold">{plan.title}</span>
-          <span className="shrink-0 text-xs text-sub">{plan.items.length} 动作</span>
+          <span className="shrink-0 text-xs text-sub">{workingItems(plan.items, customExercises).length} 动作</span>
         </button>
         <button
           type="button"

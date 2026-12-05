@@ -119,6 +119,10 @@ const planSchema = z.object({
           .optional()
           .describe("每组做完要留几次力(RIR),新手一般 2–3,孤立小动作可以 1–2"),
         coach_note: z.string().optional().describe("这次最该注意的一个要点"),
+        warmup: z
+          .boolean()
+          .optional()
+          .describe("热身/激活动作填 true:不写 suggested_weight,不算正式动作"),
         custom_instructions: guideSchema.optional(),
       }),
     )

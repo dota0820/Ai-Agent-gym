@@ -6,6 +6,7 @@ import Guide, { guideFor } from "@/components/Guide";
 import Icon from "@/components/Icon";
 import { saveToLibrary, startFromPlan } from "@/lib/actions";
 import { planMinutes } from "@/lib/plan-time";
+import { isWarmup, workingItems } from "@/lib/warmup";
 import { targetRirWords } from "@/lib/rir";
 import { useApp, useHydrated } from "@/lib/store";
 import { MUSCLE_LABEL, type Muscle } from "@/lib/types";
@@ -55,7 +56,9 @@ export default function PlanPage() {
     );
   }
 
-  const sets = plan.items.reduce((n, it) => n + it.sets, 0);
+  const work = workingItems(plan.items, customExercises);
+  const sets = work.reduce((n, it) => n + it.sets, 0);
+  const warmCount = plan.items.length - work.length;
   const start = () => {
     if (active && !confirm("有一次训练还没结束，要放弃它并开始这个计划吗？"))
       return;
@@ -74,7 +77,7 @@ export default function PlanPage() {
       <div className="mt-6 grid grid-cols-3 rounded-[20px] bg-card px-4 py-4">
         {[
           { n: planMinutes(plan), u: "分钟" },
-          { n: plan.items.length, u: "个动作" },
+          { n: work.length, u: "个动作" },
           { n: sets, u: "组训练" },
         ].map((x) => (
           <div key={x.u} className="flex items-baseline gap-2">
@@ -86,7 +89,9 @@ export default function PlanPage() {
 
       <div className="mt-8 flex items-baseline justify-between">
         <h2 className="text-[17px] font-bold">动作安排</h2>
-        <span className="text-[11px] text-sub">按顺序完成</span>
+        <span className="text-[11px] text-sub">
+          {warmCount ? `先热身 ${warmCount} 个 · ` : ""}按顺序完成
+        </span>
       </div>
 
       <ul className="mt-2">
@@ -98,6 +103,10 @@ export default function PlanPage() {
             .slice(0, 2)
             .join("、");
           const last = i === plan.items.length - 1;
+          const warm = isWarmup(it, customExercises);
+          const no = plan.items
+            .slice(0, i + 1)
+            .filter((x) => !isWarmup(x, customExercises)).length;
           return (
             <li key={`${it.exerciseId ?? it.name}-${i}`}>
               <button
@@ -108,10 +117,14 @@ export default function PlanPage() {
               >
                 <span
                   className={`display-num flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[14px] text-[15px] ${
-                    i === 0 ? "bg-primary" : "bg-card"
+                    warm
+                      ? "bg-primary-soft !font-sans text-[12px] text-deep"
+                      : no === 1
+                        ? "bg-primary"
+                        : "bg-card"
                   }`}
                 >
-                  {String(i + 1).padStart(2, "0")}
+                  {warm ? "热身" : String(no).padStart(2, "0")}
                 </span>
                 <span
                   className={`min-w-0 flex-1 py-1.5 ${last && open !== i ? "" : "border-b border-line"}`}
@@ -122,9 +135,11 @@ export default function PlanPage() {
                         {it.name}
                       </span>
                       <span className="mt-1.5 block truncate text-[11px] text-sub">
-                        {it.sets} 组 × {it.reps} 次
-                        {target ? `  ·  ${target}` : ""}
-                        {it.weight ? `  ·  ${it.weight}` : ""}
+                        {it.sets} 组 × {it.reps}
+                        {/[秒次分]/.test(it.reps) ? "" : " 次"}
+                        {warm
+                          ? "  ·  不用负重"
+                          : `${target ? `  ·  ${target}` : ""}${it.weight ? `  ·  ${it.weight}` : ""}`}
                       </span>
                     </span>
                     <span

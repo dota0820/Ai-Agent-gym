@@ -8,6 +8,7 @@ import Icon, { type IconName } from "@/components/Icon";
 import MD from "@/components/MD";
 import PlanCard from "@/components/PlanCard";
 import { planMinutes } from "@/lib/plan-time";
+import { workingItems } from "@/lib/warmup";
 import type { Plan } from "@/lib/types";
 import {
   abortCoach,
@@ -641,7 +642,8 @@ function Greeting({ hello, name }: { hello: string; name: string }) {
 function ChatPlan({ plan, current }: { plan: Plan; current: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const sets = plan.items.reduce((n, it) => n + it.sets, 0);
+  const work = workingItems(plan.items);
+  const sets = work.reduce((n, it) => n + it.sets, 0);
   return (
     <div className="space-y-3">
       <div className="lift rounded-[22px] bg-card p-4">
@@ -655,7 +657,7 @@ function ChatPlan({ plan, current }: { plan: Plan; current: boolean }) {
         </div>
         <div className="mt-3 grid grid-cols-3 gap-2">
           {[
-            { v: plan.items.length, u: "个", l: "动作" },
+            { v: work.length, u: "个", l: "动作" },
             { v: planMinutes(plan), u: "分", l: "预估时长" },
             { v: sets, u: "组", l: "训练总量" },
           ].map((x) => (

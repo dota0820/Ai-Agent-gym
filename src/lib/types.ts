@@ -167,6 +167,8 @@ export interface PlanItem {
   custom?: Guide;
   /** How many reps to leave in the tank on each set (RIR). */
   targetRir?: number;
+  /** Warm-up / activation: no weight, not counted as a working exercise. */
+  warmup?: boolean;
 }
 
 export interface Plan {
@@ -196,6 +198,8 @@ export interface WorkoutExercise {
   custom?: Guide;
   /** Target reps in reserve, from the coach's plan. */
   targetRir?: number;
+  /** Warm-up / activation: no weight, no progression. */
+  warmup?: boolean;
   /** Target rep range, e.g. [10, 12]. */
   repRange?: [number, number];
   sets: SetLog[];

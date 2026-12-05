@@ -25,6 +25,7 @@ import {
   uid,
 } from "./store";
 import { partsOfWorkout } from "./recovery";
+import { isWarmup } from "./warmup";
 import {
   GROUPS,
   type ChatMsg,
@@ -60,6 +61,7 @@ export function newExercise(
     targetRir?: number;
     /** When the plan was made: a session done after that overrides the plan's weight. */
     plannedAt?: string;
+    warmup?: boolean;
   } = {},
 ): WorkoutExercise {
   const state = getState();
@@ -68,11 +70,12 @@ export function newExercise(
   const n = opts.sets ?? (lastDone.length || 3);
   const repRange = parseRepRange(opts.reps) ?? last?.exercise.repRange;
   const lib = findExerciseById(base.exerciseId, state.customExercises);
+  const warm = opts.warmup || lib?.group === "mobility";
   // progress from last time unless the plan was written after that session
   const planIsNewer =
     !!opts.plannedAt && (!last || last.workout.startedAt < opts.plannedAt);
   const next =
-    last && !planIsNewer
+    last && !planIsNewer && !warm
       ? planNextSession(
           lastDone,
           opts.targetRir ?? last.exercise.targetRir ?? 2,
@@ -97,14 +100,16 @@ export function newExercise(
       : undefined,
     targetRir: opts.targetRir,
     repRange,
+    warmup: warm || undefined,
     restSec: opts.restSec ?? 75,
     note: opts.note,
     sets: Array.from({ length: n }, (_, i) => ({
-      weight:
-        planned ??
-        nextWeights?.[Math.min(i, nextWeights.length - 1)] ??
-        lastDone[Math.min(i, lastDone.length - 1)]?.weight ??
-        null,
+      weight: warm
+        ? null
+        : (planned ??
+          nextWeights?.[Math.min(i, nextWeights.length - 1)] ??
+          lastDone[Math.min(i, lastDone.length - 1)]?.weight ??
+          null),
       reps: null,
       done: false,
     })),
@@ -133,6 +138,7 @@ export function startFromPlan(plan: Plan) {
           note: it.note,
           targetRir: it.targetRir,
           plannedAt: plan.createdAt,
+          warmup: it.warmup,
         },
       ),
     ),
@@ -324,7 +330,8 @@ function progressionForCoach(
   for (const w of sorted) {
     for (const e of w.exercises) {
       const key = e.exerciseId ?? e.name;
-      if (seen.has(key) || !e.sets.some((x) => x.done)) continue;
+      if (seen.has(key) || !e.sets.some((x) => x.done) || isWarmup(e, custom))
+        continue;
       seen.add(key);
       const lib = findExerciseById(e.exerciseId, custom);
       const next = planNextSession(e.sets, e.targetRir ?? 2, e.repRange, lib);
@@ -360,8 +367,13 @@ function lastMenuByFocus(
     seen.add(key);
     lines.push(
       `- ${key}(上次 ${localDateStr(w.startedAt) || w.startedAt.slice(0, 10)}「${w.title}」): ${done
-        .map((e) => `${e.name}${e.exerciseId ? ` [${e.exerciseId}]` : ""}`)
-        .join(" → ")}`,
+        .map(
+          (e) =>
+            `${e.name}${e.exerciseId ? ` [${e.exerciseId}]` : ""}${isWarmup(e, custom) ? "(热身)" : ""}`,
+        )
+        .join(
+          " → ",
+        )}(正式动作 ${done.filter((e) => !isWarmup(e, custom)).length} 个)`,
     );
     if (lines.length >= 8) break;
   }
@@ -433,6 +445,8 @@ function toPlan(p: any): Plan {
         weight: e.suggested_weight,
         note: e.coach_note,
         targetRir: typeof e.target_rir === "number" ? e.target_rir : undefined,
+        warmup:
+          e.warmup === true || lib?.group === "mobility" ? true : undefined,
         custom: !lib && c ? guideFromCoach(c) : undefined,
       };
     }),

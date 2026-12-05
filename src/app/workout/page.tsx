@@ -7,6 +7,7 @@ import Icon from "@/components/Icon";
 import ExercisePicker from "@/components/ExercisePicker";
 import Guide, { guideFor } from "@/components/Guide";
 import NumInput from "@/components/NumInput";
+import { isWarmup } from "@/lib/warmup";
 import {
   planNextSession,
   adviseNextSet,
@@ -264,11 +265,17 @@ export default function WorkoutPage() {
               ) : (
                 <>
                   <Icon name="timer" size={13} />
-                  <span className="num text-[15px] font-bold text-ink">{mmss(elapsed)}</span>
+                  <span className="num text-[15px] font-bold text-ink">
+                    {mmss(elapsed)}
+                  </span>
                 </>
               )}
               <span>
-                · <span className="num text-[15px] font-bold text-ink">{doneSets}/{totalSets}</span> 组
+                ·{" "}
+                <span className="num text-[15px] font-bold text-ink">
+                  {doneSets}/{totalSets}
+                </span>{" "}
+                组
               </span>
             </span>
             <label className="relative flex cursor-pointer items-center gap-1 font-semibold text-deep underline underline-offset-2">
@@ -315,14 +322,10 @@ export default function WorkoutPage() {
         const libEx = findExerciseById(ex.exerciseId, customExercises);
         const targetRir = ex.targetRir ?? DEFAULT_TARGET_RIR;
         const timed = isTimedExercise(libEx, ex);
+        const warm = isWarmup(ex, customExercises);
         const sessionAdvice =
-          !timed && last && !ex.sets.some((x) => x.done)
-            ? planNextSession(
-                last.exercise.sets,
-                targetRir,
-                ex.repRange,
-                libEx,
-              )
+          !timed && !warm && last && !ex.sets.some((x) => x.done)
+            ? planNextSession(last.exercise.sets, targetRir, ex.repRange, libEx)
             : undefined;
         const showSessionAdvice = !!sessionAdvice;
         const canApply =
@@ -339,7 +342,14 @@ export default function WorkoutPage() {
             <div className="p-4 pb-2">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="text-xl font-bold">{ex.name}</div>
+                  <div className="flex items-center gap-2 text-xl font-bold">
+                    {ex.name}
+                    {warm && (
+                      <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-bold text-deep">
+                        热身
+                      </span>
+                    )}
+                  </div>
                   <div className="text-xs text-sub">
                     {ex.nameEn}
                     {ex.target
@@ -353,7 +363,10 @@ export default function WorkoutPage() {
                       type="button"
                       className="min-h-8 rounded-full border border-line bg-bg px-2.5 py-1 text-xs font-semibold text-sub"
                       onClick={() =>
-                        setHiddenImgs((m) => ({ ...m, [stateKey]: !m[stateKey] }))
+                        setHiddenImgs((m) => ({
+                          ...m,
+                          [stateKey]: !m[stateKey],
+                        }))
                       }
                     >
                       {imgShown ? "隐图" : "图示"}
@@ -366,7 +379,9 @@ export default function WorkoutPage() {
                         ? "bg-primary text-white"
                         : "bg-primary-soft text-deep"
                     }`}
-                    onClick={() => setOpenGuide(openGuide === stateKey ? null : stateKey)}
+                    onClick={() =>
+                      setOpenGuide(openGuide === stateKey ? null : stateKey)
+                    }
                     aria-expanded={openGuide === stateKey}
                   >
                     {openGuide === stateKey ? "收起" : "教程"}
@@ -390,6 +405,8 @@ export default function WorkoutPage() {
                       {setsSummary(last.exercise)}
                     </span>
                   </>
+                ) : warm ? (
+                  "热身 · 动作放慢,不用负重"
                 ) : (
                   "首次练习 · 轻重量起手"
                 )}
@@ -398,7 +415,11 @@ export default function WorkoutPage() {
                 <div className="mt-1.5">
                   <AdviceLine
                     advice={sessionAdvice}
-                    onApply={canApply ? () => applyWeight(i, sessionAdvice.weight!) : undefined}
+                    onApply={
+                      canApply
+                        ? () => applyWeight(i, sessionAdvice.weight!)
+                        : undefined
+                    }
                   />
                 </div>
               )}
@@ -435,9 +456,11 @@ export default function WorkoutPage() {
             </div>
 
             <div className="px-4">
-              <div className="grid grid-cols-[28px_1fr_1fr_52px] items-center gap-2 py-1 text-center text-xs text-sub">
+              <div
+                className={`grid ${warm ? "grid-cols-[28px_1fr_52px]" : "grid-cols-[28px_1fr_1fr_52px]"} items-center gap-2 py-1 text-center text-xs text-sub`}
+              >
                 <span>组</span>
-                <span>重量 kg</span>
+                {!warm && <span>重量 kg</span>}
                 <span>{timed ? "时长(秒)" : "次数"}</span>
                 <span>完成</span>
               </div>
@@ -447,7 +470,11 @@ export default function WorkoutPage() {
                 const isLatestDone =
                   s.done && !ex.sets.some((x, j) => j > k && x.done);
                 const advice =
-                  isLatestDone && !timed && s.rir != null && nextOpen > -1
+                  isLatestDone &&
+                  !timed &&
+                  !warm &&
+                  s.rir != null &&
+                  nextOpen > -1
                     ? adviseNextSet(s, targetRir, ex.repRange, libEx)
                     : undefined;
                 const verdict = s.done
@@ -455,25 +482,29 @@ export default function WorkoutPage() {
                   : undefined;
                 return (
                   <div key={k}>
-                    <div className="grid grid-cols-[28px_1fr_1fr_52px] items-center gap-2 py-1">
+                    <div
+                      className={`grid ${warm ? "grid-cols-[28px_1fr_52px]" : "grid-cols-[28px_1fr_1fr_52px]"} items-center gap-2 py-1`}
+                    >
                       <span className="num text-center text-lg font-bold text-sub">
                         {k + 1}
                       </span>
-                      <NumInput
-                        decimal
-                        className={`${input} num h-12 text-center !text-2xl font-bold placeholder:!text-base placeholder:font-normal ${s.done ? "bg-mint-soft" : ""}`}
-                        placeholder="自重"
-                        aria-label={`${ex.name} 第 ${k + 1} 组重量`}
-                        value={s.weight}
-                        onChange={(v) =>
-                          updateEx(i, (x) => ({
-                            ...x,
-                            sets: x.sets.map((y, j) =>
-                              j === k ? { ...y, weight: v } : y,
-                            ),
-                          }))
-                        }
-                      />
+                      {!warm && (
+                        <NumInput
+                          decimal
+                          className={`${input} num h-12 text-center !text-2xl font-bold placeholder:!text-base placeholder:font-normal ${s.done ? "bg-mint-soft" : ""}`}
+                          placeholder="自重"
+                          aria-label={`${ex.name} 第 ${k + 1} 组重量`}
+                          value={s.weight}
+                          onChange={(v) =>
+                            updateEx(i, (x) => ({
+                              ...x,
+                              sets: x.sets.map((y, j) =>
+                                j === k ? { ...y, weight: v } : y,
+                              ),
+                            }))
+                          }
+                        />
+                      )}
                       <NumInput
                         className={`${input} num h-12 text-center !text-2xl font-bold placeholder:!text-base placeholder:font-normal ${s.done ? "bg-mint-soft" : ""}`}
                         placeholder="—"
@@ -502,7 +533,7 @@ export default function WorkoutPage() {
                         <Icon name="check" size={22} stroke={3} />
                       </button>
                     </div>
-                    {s.done && !timed && (
+                    {s.done && !timed && !warm && (
                       <div className="mb-1.5 ml-[36px] space-y-1.5">
                         {s.rir == null ? (
                           <div className="flex items-center gap-1.5">
@@ -589,7 +620,11 @@ export default function WorkoutPage() {
                     className="min-h-9 text-sub"
                     onClick={() => {
                       const lastSet = ex.sets.at(-1);
-                      if (lastSet?.done && !confirm("最后一组已经完成了，确定删除吗？")) return;
+                      if (
+                        lastSet?.done &&
+                        !confirm("最后一组已经完成了，确定删除吗？")
+                      )
+                        return;
                       updateEx(i, (x) => ({ ...x, sets: x.sets.slice(0, -1) }));
                     }}
                   >
@@ -617,7 +652,11 @@ export default function WorkoutPage() {
         );
       })}
 
-      <button type="button" className={`${btnGhost} w-full`} onClick={() => setPicker(true)}>
+      <button
+        type="button"
+        className={`${btnGhost} w-full`}
+        onClick={() => setPicker(true)}
+      >
         + 添加动作
       </button>
 
